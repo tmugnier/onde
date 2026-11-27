@@ -370,7 +370,8 @@ body {
 
 /* Méthode 365 : compteur du jour sur l accueil. */
 .suivi {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.6rem;
   min-height: 44px;
