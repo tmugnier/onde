@@ -673,6 +673,26 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') renderSuivi();
 });
 
+// Pas de zoom : Safari sur iPhone ignore user-scalable=no, on bloque donc le pincement
+// et le double appui à la main.
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+}
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = e.timeStamp;
+  if (now - lastTouchEnd < 300 && !e.target.closest('button, a')) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+// Pas de zoom au clavier ni à la molette sur ordinateur (Ctrl + / Ctrl molette).
+document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) e.preventDefault();
+});
+
 window.addEventListener('resize', resize);
 if ('ResizeObserver' in window) {
   const ro = new ResizeObserver(measureBand);

@@ -1,6 +1,6 @@
 // Met l'app en cache pour qu'elle fonctionne hors ligne.
 // Changer CACHE à chaque mise à jour des fichiers pour forcer le rafraîchissement.
-const CACHE = 'onde-v10';
+const CACHE = 'onde-v11';
 const FILES = [
   './',
   'index.html',
