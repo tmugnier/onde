@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1a2b">
+  <meta name="description" content="Onde, cohérence cardiaque : respirez au rythme de la vague, 6 respirations par minute, suivi de la méthode 365.">
+  <title>Onde · Cohérence cardiaque</title>
+  <meta name="application-name" content="Onde">
+  <meta name="apple-mobile-web-app-title" content="Onde">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" class="app" data-state="idle">
+    <div class="bar">
+      <button id="sound" class="icon-btn" type="button" aria-pressed="false" aria-label="Son et vibration : désactivé" title="Son et vibration : désactivé">
+        <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ico-stroke" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="ico-stroke" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+    </div>
+
+    <header id="top" class="top">
+      <p id="phase" class="phase" tabindex="-1">Quand vous voulez</p>
+      <p id="annonce" class="sr-only" aria-live="polite"></p>
+      <button id="suivi" class="suivi" type="button" data-show="idle done" aria-haspopup="dialog">
+        <span class="suivi-titre">Méthode 365</span>
+        <span id="suiviDots" class="dots" aria-hidden="true"></span>
+        <span id="suiviCompte" class="suivi-compte"></span>
+      </button>
+      <p id="hint" class="hint" data-show="countdown running paused"></p>
+      <button id="timer" class="timer" type="button" aria-label="Temps restant, appuyer pour masquer">
+        <span id="timerText" class="timer-text">5:00</span>
+        <svg class="timer-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg>
+      </button>
+      <div id="progress" class="progress" role="progressbar" aria-label="Progression de la séance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-show="countdown running paused done">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="reglages" data-show="idle done">
+        <div class="seg" role="group" aria-label="Durée de la séance" data-reglage="duree">
+          <button type="button" data-value="180">3 min</button>
+          <button type="button" data-value="300"><span class="seg-main">5 min</span> <span class="seg-sub">Recommandé</span></button>
+          <button type="button" data-value="600">10 min</button>
+        </div>
+        <div class="seg" role="group" aria-label="Rythme de respiration" data-reglage="rythme">
+          <button type="button" data-value="equilibre"><span class="seg-main">Équilibré</span> <span class="seg-sub">5 s / 5 s</span></button>
+          <button type="button" data-value="apaisant"><span class="seg-main">Apaisant</span> <span class="seg-sub">4 s / 6 s</span></button>
+        </div>
+      </div>
+    </header>
+
+    <canvas id="wave" class="wave" aria-hidden="true"></canvas>
+
+    <footer id="controls" class="controls">
+      <p class="intro" data-show="idle">Installez-vous. Respirez par le nez, doucement, sans forcer. Laissez les épaules descendre. Suivez simplement la vague.</p>
+      <div class="actions">
+        <button id="toggle" class="btn btn-primary" type="button" data-show="idle countdown running paused done">Démarrer</button>
+      </div>
+      <button id="reset" class="link-btn reset" type="button" data-show="countdown running paused">Recommencer</button>
+
+    </footer>
+  </main>
+
+  <dialog id="suiviDialog" class="info" aria-labelledby="suiviTitle">
+    <h2 id="suiviTitle">Méthode 365</h2>
+    <div class="info-body">
+      <ul class="m365">
+        <li><strong>3</strong> fois par jour</li>
+        <li><strong>6</strong> respirations par minute</li>
+        <li><strong>5</strong> minutes</li>
+      </ul>
+      <p class="m365-note">Matin, midi et fin d'après-midi, par exemple. Chaque séance compte, même une seule.</p>
+
+      <h3>Aujourd'hui</h3>
+      <ol id="jourSeances" class="jour"></ol>
+
+      <h3>Les 7 derniers jours</h3>
+      <div id="semaine" class="semaine" role="list"></div>
+    </div>
+    <div class="info-actions">
+      <button id="suivi365" class="btn btn-primary" type="button">Séance de 5 min</button>
+      <button id="suiviClose" class="btn" type="button" autofocus>Fermer</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

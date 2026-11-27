@@ -1,0 +1,463 @@
+:root {
+  --bg-top: #0b1a2b;
+  --bg-bottom: #10324a;
+  --text: #e8f4f8;
+  --muted: #8fb3c4;
+  --accent: #5fd4d0;
+  --panel: #10263a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.top, .controls, .bar {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+/* Barre du haut : « À savoir » à gauche, son à droite. */
+.bar {
+  position: absolute;
+  top: max(0.5rem, env(safe-area-inset-top));
+  left: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 2; /* au-dessus de l'en-tête, sinon il capte les clics */
+}
+
+.bar > * { pointer-events: auto; }
+
+.bar .icon-btn { margin-left: auto; }
+
+.top {
+  padding: calc(max(0.5rem, env(safe-area-inset-top)) + 3.25rem) 1rem 0;
+}
+
+.phase {
+  margin: 0;
+  font-size: clamp(1.7rem, 6.5vw, 3.25rem);
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+.phase.long { font-size: clamp(1.35rem, 5vw, 2.25rem); }
+
+.phase.fade { animation: fade 0.8s ease; }
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Ligne secondaire : réserve deux lignes pour que la vague ne bouge pas quand le texte change. */
+.hint {
+  margin: 0.5rem auto 0;
+  max-width: 24rem;
+  min-height: 2.8em;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.timer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0.15rem 0 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.45;
+  cursor: pointer;
+}
+
+.timer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.timer-ico {
+  display: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.timer.is-hidden { opacity: 0.3; }
+.timer.is-hidden .timer-text { display: none; }
+.timer.is-hidden .timer-ico { display: block; }
+
+.progress {
+  width: min(60%, 16rem);
+  height: 4px;
+  margin: 0.1rem auto 0;
+  border-radius: 2px;
+  background: rgba(232, 244, 248, 0.1);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: rgba(95, 212, 208, 0.55);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Réglages : boutons segmentés. */
+.reglages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(100%, 24rem);
+  margin: 0.75rem auto 0;
+}
+
+.seg {
+  display: flex;
+  padding: 3px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 244, 248, 0.18);
+  background: rgba(11, 26, 43, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.seg button {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.seg button[aria-pressed="true"] {
+  background: rgba(95, 212, 208, 0.2);
+  color: var(--text);
+}
+
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.seg-main, .seg-sub { display: block; }
+.seg-sub { font-size: 0.8rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+
+/* Commandes du bas. */
+.controls {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1rem max(1.5rem, env(safe-area-inset-bottom));
+}
+
+.intro {
+  max-width: 24rem;
+  margin: 0 auto 1.1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text);
+  opacity: 0.85;
+  text-shadow: 0 1px 8px rgba(6, 20, 32, 0.8);
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.btn {
+  min-width: 8.5rem;
+  min-height: 48px;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 244, 248, 0.35);
+  background: rgba(11, 26, 43, 0.45);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.btn:hover:not(:disabled) { background: rgba(11, 26, 43, 0.7); }
+
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06222b;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) { background: #7fe0dc; }
+
+/* Pendant la séance, Pause / Reprendre devient le bouton principal. */
+.app:not([data-state="idle"]) #toggle {
+  width: clamp(12rem, 60vw, 20rem);
+  min-height: 56px;
+  font-size: 1.15rem;
+}
+
+.link-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 1rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+.reset { margin-top: 1.5rem; }
+
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 244, 248, 0.3);
+  background: rgba(11, 26, 43, 0.45);
+  color: var(--muted);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.icon-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.icon-btn .ico-stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.icon-btn .ico-on { display: none; }
+.icon-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.icon-btn[aria-pressed="true"] .ico-on { display: block; }
+.icon-btn[aria-pressed="true"] .ico-off { display: none; }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Panneau « À savoir ». */
+.info {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid rgba(232, 244, 248, 0.2);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.info[open] { display: flex; flex-direction: column; }
+
+.info::backdrop { background: rgba(4, 12, 20, 0.7); }
+
+.info h2 {
+  margin: 0;
+  padding: 0.9rem 1.25rem 0.25rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.info-body {
+  overflow-y: auto;
+  padding: 0 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.info-body p { margin: 0.6rem 0; }
+.info-body ul { margin: 0.6rem 0; padding-left: 1.2rem; }
+.info-body li { margin: 0.35rem 0; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Titres rendus focalisables pour guider le clavier, sans cadre visible. */
+.phase:focus { outline: none; }
+
+.info-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  padding: 0.7rem 1rem 0.9rem;
+  border-top: 1px solid rgba(232, 244, 248, 0.1);
+}
+
+.info-actions .btn { min-width: 0; flex: 1 1 0; padding: 0.7rem 0.75rem; white-space: nowrap; }
+
+/* Petits écrans en hauteur (paysage, vieux téléphones). */
+@media (max-height: 640px) {
+  .top { padding-top: calc(max(0.5rem, env(safe-area-inset-top)) + 3rem); }
+  .phase { font-size: clamp(1.4rem, 5vw, 2.25rem); }
+  .reglages { margin-top: 0.4rem; gap: 0.35rem; }
+  .intro { font-size: 0.9rem; margin-bottom: 0.6rem; }
+  .controls { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .reset { margin-top: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phase.fade { animation: none; }
+  .seg button, .btn, .icon-btn { transition: none; }
+}
+
+/* Méthode 365 : compteur du jour sur l accueil. */
+.suivi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin: 0.6rem auto 0;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(95, 212, 208, 0.45);
+  border-radius: 999px;
+  background: rgba(11, 26, 43, 0.45);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.suivi:hover { background: rgba(11, 26, 43, 0.7); }
+.suivi:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.suivi-titre { font-weight: 600; color: var(--accent); }
+.suivi-compte { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.dots { display: inline-flex; align-items: center; gap: 5px; }
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(95, 212, 208, 0.6);
+  flex: none;
+}
+
+.dot.on { background: var(--accent); border-color: var(--accent); }
+.dot-plus { font-size: 0.75rem; color: var(--accent); margin-left: 2px; }
+
+/* Panneau de suivi. */
+.info h3 {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.m365 {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.m365 li {
+  flex: 1;
+  margin: 0 !important;
+  padding: 0.45rem 0.25rem;
+  border-radius: 12px;
+  background: rgba(95, 212, 208, 0.1);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.m365 strong { display: block; font-size: 1.4rem; font-weight: 500; color: var(--accent); }
+.m365-note { margin: 0.5rem 0 !important; color: var(--muted); font-size: 0.9rem; }
+
+.jour { margin: 0; padding: 0 !important; list-style: none; }
+.jour li { display: flex; align-items: center; gap: 0.6rem; margin: 0.25rem 0; color: var(--muted); }
+.jour li.fait { color: var(--text); }
+
+.semaine {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.jour-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0;
+  border-radius: 10px;
+}
+
+.jour-col.today { background: rgba(95, 212, 208, 0.1); }
+.mini-dots { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+.mini-dots .dot { width: 9px; height: 9px; }
+.mini-dots .dot-plus { margin: 0; font-size: 0.7rem; }
+.jour-nom { font-size: 0.8rem; color: var(--muted); }
+.jour-col.today .jour-nom { color: var(--text); }
